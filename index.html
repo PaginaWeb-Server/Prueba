@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Pixel Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @font-face {
+            font-family: 'Minecraft';
+            src: url('https://fonts.cdnfonts.com/s/27510/MinecraftRegular.woff') format('woff');
+        }
+        
+        * {
+            font-family: 'Minecraft', 'Courier New', monospace;
+        }
+        
+        /* SELECTOR DE FONDO PERSONALIZADO */
+        #bgSelector {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            background: rgba(0, 0, 0, 0.9);
+            border: 3px solid #00ff00;
+            padding: 10px;
+            border-radius: 0;
+            display: none;
+        }
+        
+        .bg-option {
+            width: 60px;
+            height: 60px;
+            margin: 5px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .bg-option:hover, .bg-option.active {
+            border-color: #00ff00;
+            transform: scale(1.1);
+        }
+        
+        #bgToggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #00ff00;
+            color: #000;
+            border: 3px solid #000;
+            width: 50px;
+            height: 50px;
+            border-radius: 0;
+            cursor: pointer;
+            z-index: 10000;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+    <link rel="icon" type="image/x-icon" href="https://static.wikia.nocookie.net/minecraft/images/0/04/Favicon.ico">
+</head>
+<body id="pageBody">
+    <!-- SELECTOR DE FONDO (solo visible para editores) -->
+    <button id="bgToggle" title="Cambiar fondo">
+        <i class="fas fa-image"></i>
+    </button>
+    
+    <div id="bgSelector">
+        <div class="bg-option active" style="background: #0a0a0a;" onclick="changeBackground('#0a0a0a')"></div>
+        <div class="bg-option" style="background: url('https://i.imgur.com/3GXQ8wP.png') center/cover;" onclick="changeBackground('https://i.imgur.com/3GXQ8wP.png')"></div>
+        <div class="bg-option" style="background: url('https://i.imgur.com/4Q4W4W4.jpg') center/cover;" onclick="changeBackground('https://i.imgur.com/4Q4W4W4.jpg')"></div>
+        <div class="bg-option" style="background: url('https://i.imgur.com/5R5R5R5.png') center/cover;" onclick="changeBackground('https://i.imgur.com/5R5R5R5.png')"></div>
+        <div class="bg-option" style="background: url('https://i.imgur.com/6S6S6S6.jpg') center/cover;" onclick="changeBackground('https://i.imgur.com/6S6S6S6.jpg')"></div>
+        <div class="bg-option" style="background: linear-gradient(45deg, #0a0a0a, #0f2b0f);" onclick="changeBackground('linear-gradient(45deg, #0a0a0a, #0f2b0f)')"></div>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-logo" onclick="window.location.reload()">
+            <i class="fas fa-cube"></i>
+            <h1>MINECRAFT PIXEL HUB</h1>
+        </div>
+        
+        <button class="menu-toggle" id="menuToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+        
+        <div class="nav-menu" id="navMenu">
+            <a href="#home" class="nav-link active" onclick="showSection('home')">
+                <i class="fas fa-home"></i> Inicio
+            </a>
+            <a href="#plugins" class="nav-link" onclick="showSection('plugins')">
+                <i class="fas fa-plug"></i> Plugins
+            </a>
+            <a href="#maps" class="nav-link" onclick="showSection('maps')">
+                <i class="fas fa-map"></i> Mapas
+            </a>
+            <a href="#servers" class="nav-link" onclick="showSection('servers')">
+                <i class="fas fa-server"></i> Servers
+            </a>
+            <a href="#videos" class="nav-link" onclick="showSection('videos')">
+                <i class="fas fa-video"></i> Videos
+            </a>
+            <a href="#host" class="nav-link" onclick="showSection('host')">
+                <i class="fas fa-cloud"></i> Host
+            </a>
+            
+            <div class="nav-user" id="userSection">
+                <!-- Usuario no logueado -->
+                <div id="guestUser">
+                    <button class="btn-secondary pixel-btn" onclick="showLoginModal()">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                    <button class="btn-primary pixel-btn" onclick="handleUpload()">
+                        <i class="fas fa-upload"></i> Subir
+                    </button>
+                </div>
+                
+                <!-- Usuario logueado -->
+                <div id="loggedUser" style="display: none;">
+                    <button class="btn-secondary pixel-btn" onclick="handleUpload()">
+                        <i class="fas fa-upload"></i> Subir
+                    </button>
+                    <div class="user-menu">
+                        <button class="btn-primary pixel-btn" id="userMenuBtn">
+                            <i class="fas fa-user"></i> <span id="usernameDisplay">Editor</span>
+                        </button>
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="#" onclick="showMyContent()"><i class="fas fa-folder"></i> Mi Contenido</a>
+                            <a href="#" onclick="toggleBgSelector()"><i class="fas fa-palette"></i> Cambiar Fondo</a>
+                            <div class="divider"></div>
+                            <a href="#" onclick="logout()" style="color: #ff4444;">
+                                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SECCIONES -->
+    <section id="home" class="section active">
+        <!-- HERO -->
+        <div class="hero">
+            <h1 class="pixel-title">🎮 MINECRAFT PIXEL HUB</h1>
+            <p class="pixel-text">La plataforma definitiva para contenido Minecraft. Descarga plugins, mapas, servidores y más.</p>
+            <div class="hero-buttons">
+                <button class="btn-primary pixel-btn" onclick="scrollToContent()">
+                    <i class="fas fa-search"></i> Explorar Contenido
+                </button>
+                <button class="btn-secondary pixel-btn" onclick="handleUpload()">
+                    <i class="fas fa-cloud-upload-alt"></i> Subir Contenido
+                </button>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats">
+            <div class="stat-card">
+                <i class="fas fa-download"></i>
+                <h3 id="totalDownloads">0</h3>
+                <p>Descargas Totales</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <h3 id="totalUsers">0</h3>
+                <p>Usuarios Activos</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-box-open"></i>
+                <h3 id="totalPosts">0</h3>
+                <p>Publicaciones</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-star"></i>
+                <h3 id="activeEditors">0</h3>
+                <p>Editores</p>
+            </div>
+        </div>
+
+        <!-- FILTERS -->
+        <div class="category-filters">
+            <button class="filter-btn active" onclick="filterPosts('all')">
+                <i class="fas fa-th"></i> Todo
+            </button>
+            <button class="filter-btn" onclick="filterPosts('plugins')">
+                <i class="fas fa-plug"></i> Plugins
+            </button>
+            <button class="filter-btn" onclick="filterPosts('maps')">
+                <i class="fas fa-map"></i> Mapas
+            </button>
+            <button class="filter-btn" onclick="filterPosts('servers')">
+                <i class="fas fa-server"></i> Servers
+            </button>
+            <button class="filter-btn" onclick="filterPosts('videos')">
+                <i class="fas fa-video"></i> Videos
+            </button>
+            <button class="filter-btn" onclick="filterPosts('host')">
+                <i class="fas fa-cloud"></i> Host
+            </button>
+        </div>
+
+        <!-- POSTS CONTAINER -->
+        <div class="posts-container" id="postsContainer">
+            <!-- Las publicaciones se cargan aquí dinámicamente -->
+            <div class="loading">
+                <div class="pixel-loader"></div>
+                <p>Cargando contenido...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN PLUGINS -->
+    <section id="plugins" class="section">
+        <div class="section-header">
+            <h2 class="pixel-title">
+                <i class="fas fa-plug"></i> PLUGINS
+            </h2>
+            <p class="pixel-text">Mejora tu servidor con los mejores plugins de la comunidad</p>
+            <button class="btn-primary pixel-btn" onclick="filterPosts('plugins')">
+                <i class="fas fa-search"></i> Ver Todos los Plugins
+            </button>
+        </div>
+        <div id="pluginsContent" class="category-content"></div>
+    </section>
+
+    <!-- SECCIÓN MAPAS -->
+    <section id="maps" class="section">
+        <div class="section-header">
+            <h2 class="pixel-title">
+                <i class="fas fa-map"></i> MAPAS
+            </h2>
+            <p class="pixel-text">Descubre increíbles mapas para aventuras, parkour y construcción</p>
+            <button class="btn-primary pixel-btn" onclick="filterPosts('maps')">
+                <i class="fas fa-search"></i> Ver Todos los Mapas
+            </button>
+        </div>
+        <div id="mapsContent" class="category-content"></div>
+    </section>
+
+    <!-- SECCIÓN SERVERS -->
+    <section id="servers" class="section">
+        <div class="section-header">
+            <h2 class="pixel-title">
+                <i class="fas fa-server"></i> SERVERS
+            </h2>
+            <p class="pixel-text">Únete a los mejores servidores de Minecraft</p>
+            <button class="btn-primary pixel-btn" onclick="filterPosts('servers')">
+                <i class="fas fa-search"></i> Ver Todos los Servers
+            </button>
+        </div>
+        <div id="serversContent" class="category-content"></div>
+    </section>
+
+    <!-- SECCIÓN VIDEOS -->
+    <section id="videos" class="section">
+        <div class="section-header">
+            <h2 class="pixel-title">
+                <i class="fas fa-video"></i> VIDEOS
+            </h2>
+            <p class="pixel-text">Tutoriales, gameplays y contenido educativo</p>
+            <button class="btn-primary pixel-btn" onclick="filterPosts('videos')">
+                <i class="fas fa-search"></i> Ver Todos los Videos
+            </button>
+        </div>
+        <div id="videosContent" class="category-content"></div>
+    </section>
+
+    <!-- SECCIÓN HOST -->
+    <section id="host" class="section">
+        <div class="section-header">
+            <h2 class="pixel-title">
+                <i class="fas fa-cloud"></i> HOSTING
+            </h2>
+            <p class="pixel-text">Las mejores opciones para hostear tu servidor</p>
+            <button class="btn-primary pixel-btn" onclick="filterPosts('host')">
+                <i class="fas fa-search"></i> Ver Todo el Hosting
+            </button>
+        </div>
+        <div id="hostContent" class="category-content"></div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-logo">
+                <i class="fas fa-cube"></i>
+                <h3>Minecraft Pixel Hub</h3>
+                <p>Plataforma comunitaria para contenido Minecraft</p>
+                <div style="margin-top: 1rem;">
+                    <small>Versión 2.0 | Persistente</small>
+                </div>
+            </div>
+            
+            <div class="footer-links">
+                <div class="footer-column">
+                    <h4>Contenido</h4>
+                    <a href="#" onclick="showSection('plugins')">Plugins</a>
+                    <a href="#" onclick="showSection('maps')">Mapas</a>
+                    <a href="#" onclick="showSection('servers')">Servers</a>
+                    <a href="#" onclick="showSection('videos')">Videos</a>
+                    <a href="#" onclick="showSection('host')">Hosting</a>
+                </div>
+                
+                <div class="footer-column">
+                    <h4>Comunidad</h4>
+                    <a href="#" onclick="showCommunity()">Normas</a>
+                    <a href="#" onclick="showContributors()">Contribuir</a>
+                    <a href="#" onclick="showDiscord()">Discord</a>
+                    <a href="#" onclick="showForum()">Foro</a>
+                </div>
+                
+                <div class="footer-column">
+                    <h4>Soporte</h4>
+                    <a href="#" onclick="showHelp()">Ayuda</a>
+                    <a href="#" onclick="showFAQ()">FAQ</a>
+                    <a href="#" onclick="showContact()">Contacto</a>
+                    <a href="#" onclick="showReport()">Reportar</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>© 2024 Minecraft Pixel Hub. Esta plataforma no está afiliada con Mojang/Microsoft.</p>
+            <p style="margin-top: 0.5rem; font-size: 0.8rem; color: #666;">
+                Minecraft es una marca registrada de Mojang Studios
+            </p>
+        </div>
+    </footer>
+
+    <!-- MODALES -->
+    <div class="modal" id="postModal">
+        <div class="modal-content pixel-card">
+            <div class="modal-header">
+                <h3 id="modalTitle">Título de la Publicación</h3>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-image-container">
+                    <img id="modalImage" src="" alt="Imagen de la publicación">
+                </div>
+                <div class="modal-info">
+                    <div class="modal-stats">
+                        <span><i class="fas fa-calendar"></i> <span id="modalDate">Fecha</span></span>
+                        <span><i class="fas fa-user"></i> <span id="modalAuthor">Autor</span></span>
+                        <span><i class="fas fa-tag"></i> <span id="modalCategory">Categoría</span></span>
+                        <span><i class="fas fa-link"></i> <span id="modalLink">Enlace</span></span>
+                    </div>
+                    <div class="modal-description">
+                        <h4>Descripción</h4>
+                        <p id="modalDescription">Descripción de la publicación...</p>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn-primary pixel-btn" id="modalDownloadBtn" onclick="handleModalDownload()">
+                            <i class="fas fa-external-link-alt"></i> Visitar Sitio
+                        </button>
+                        <button class="btn-secondary pixel-btn" onclick="closeModal()">
+                            <i class="fas fa-times"></i> Cerrar
+                        </button>
+                        <!-- Botones de edición (solo para editores) -->
+                        <button class="btn-edit pixel-btn" id="modalEditBtn" style="display: none;" onclick="editCurrentPost()">
+                            <i class="fas fa-edit"></i> Editar
+                        </button>
+                        <button class="btn-delete pixel-btn" id="modalDeleteBtn" style="display: none;" onclick="deleteCurrentPost()">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="loginModal">
+        <div class="modal-content pixel-card">
+            <div class="modal-header">
+                <h3><i class="fas fa-key"></i> Acceso de Editor</h3>
+                <button class="close-modal" onclick="closeLoginModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Contraseña de Editor</label>
+                    <input type="password" id="passwordInput" class="form-input" 
+                           placeholder="Ingresa la contraseña de editor"
+                           onkeypress="if(event.key === 'Enter') verifyPassword()">
+                    <p style="color: #888; margin-top: 0.5rem; font-size: 0.9rem;">
+                        <i class="fas fa-info-circle"></i> Solo usuarios con la contraseña pueden subir y editar contenido.
+                    </p>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-primary pixel-btn" onclick="verifyPassword()">
+                        <i class="fas fa-unlock"></i> Verificar
+                    </button>
+                    <button class="btn-secondary pixel-btn" onclick="closeLoginModal()">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                </div>
+                <div style="text-align: center; margin-top: 1.5rem;">
+                    <p style="color: #888; font-size: 0.9rem;">
+                        <i class="fas fa-eye-slash"></i> La contraseña nunca se muestra, ni siquiera si es incorrecta
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="uploadModal">
+        <div class="modal-content pixel-card">
+            <div class="modal-header">
+                <h3 id="uploadModalTitle"><i class="fas fa-cloud-upload-alt"></i> Subir Contenido</h3>
+                <button class="close-modal" onclick="closeUploadModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="postForm" onsubmit="submitPost(event)">
+                    <div class="form-group">
+                        <label class="form-label">Título *</label>
+                        <input type="text" id="postTitle" class="form-input" required 
+                               placeholder="Ej: Plugin de Supervivencia Mejorada">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Descripción *</label>
+                        <textarea id="postDescription" class="form-textarea" required 
+                                  placeholder="Describe tu contenido detalladamente..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Categoría *</label>
+                        <select id="postCategory" class="form-select" required>
+                            <option value="">Selecciona una categoría</option>
+                            <option value="plugins">🧩 Plugins</option>
+                            <option value="maps">🗺️ Mapas</option>
+                            <option value="servers">⚡ Servers</option>
+                            <option value="videos">🎬 Videos</option>
+                            <option value="host">☁️ Host</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Enlace del Sitio *</label>
+                        <input type="url" id="postUrl" class="form-input" required 
+                               placeholder="https://ejemplo.com/descarga">
+                        <p style="color: #888; margin-top: 0.5rem; font-size: 0.9rem;">
+                            <i class="fas fa-link"></i> Los usuarios serán redirigidos a este enlace al hacer clic en "Visitar Sitio"
+                        </p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">URL de la Imagen (Opcional)</label>
+                        <input type="url" id="postImageUrl" class="form-input" 
+                               placeholder="https://ejemplo.com/imagen.jpg">
+                        <p style="color: #888; margin-top: 0.5rem; font-size: 0.9rem;">
+                            <i class="fas fa-image"></i> Deja vacío para usar imagen por defecto
+                        </p>
+                        <div id="imagePreview" style="margin-top: 1rem;"></div>
+                    </div>
+                    
+                    <div class="modal-actions">
+                        <button type="submit" class="btn-primary pixel-btn">
+                            <i class="fas fa-check"></i> Publicar
+                        </button>
+                        <button type="button" class="btn-secondary pixel-btn" onclick="closeUploadModal()">
+                            <i class="fas fa-times"></i> Cancelar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICACIONES -->
+    <div id="notificationContainer"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

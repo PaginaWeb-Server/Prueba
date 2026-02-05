@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Subir Contenido</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="form-container">
+        <h1 class="pixel-title">Subir Contenido</h1>
+        <p style="color:#00ff00; text-align:center;">🔑 Acceso con contraseña maestra: DevZynx321</p>
+        <form onsubmit="event.preventDefault(); alert('Contenido subido (simulado)'); window.location.href='index.html';">
+            <input class="form-input" placeholder="Título" required>
+            <textarea class="form-textarea" placeholder="Descripción"></textarea>
+            <select class="form-select">
+                <option>Categoría</option>
+                <option>Plugins</option>
+                <option>Mapas</option>
+                <option>Servers</option>
+            </select>
+            <input class="form-input" placeholder="URL de descarga" type="url">
+            <div class="form-file">Arrastra imagen aquí</div>
+            <button class="btn-primary pixel-btn" style="width:100%">Publicar</button>
+        </form>
+        <p style="text-align:center; margin-top:1rem;">
+            <a href="index.html">← Volver al inicio</a>
+        </p>
+    </div>
+</body>
+</html>
